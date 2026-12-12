@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Пепсик, с днём рождения!</title>
+  <style>
+    :root {
+      --bg-1: #140924;
+      --bg-2: #2b1047;
+      --bg-3: #4b1559;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --text: #fff9ff;
+      --muted: #e6c9f0;
+      --accent: #ff5ca8;
+      --accent-2: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Экран с поднимающимися шариками */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 16px 32px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 92, 168, 0.25), transparent 60%);
+    }
+
+    .hero-top {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      max-width: 460px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--accent-2);
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .balloons-stage {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 460px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 0;
+    }
+
+    .balloon-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .balloon {
+      --hue: 330;
+      --delay: 0s;
+      --drift: 0px;
+      position: relative;
+      width: 38px;
+      height: 46px;
+      border-radius: 50% 50% 46% 46% / 55% 55% 42% 42%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      background: radial-gradient(circle at 30% 25%,
+        hsla(var(--hue), 100%, 78%, 0.95),
+        hsla(var(--hue), 90%, 56%, 0.95) 60%,
+        hsla(var(--hue), 85%, 38%, 0.98) 100%);
+      box-shadow:
+        inset -5px -6px 12px rgba(0, 0, 0, 0.25),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.45),
+        0 10px 20px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(110vh) scale(0.75);
+      animation: riseBalloon 1.25s cubic-bezier(0.2, 0.95, 0.25, 1.08) var(--delay) forwards;
+    }
+
+    .balloon.space {
+      width: 14px;
+      height: 46px;
+      background: none;
+      box-shadow: none;
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    /* Узелок и ниточка шарика */
+    .balloon:not(.space)::before {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 6px solid hsla(var(--hue), 85%, 45%, 0.95);
+    }
+
+    .balloon:not(.space)::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1.5px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .balloon.settled:not(.space) {
+      opacity: 1;
+      animation: floatGentle 3.2s ease-in-out var(--delay) infinite;
+    }
+
+    @keyframes riseBalloon {
+      0% {
+        opacity: 0;
+        transform: translateY(110vh) translateX(var(--drift)) rotate(-8deg) scale(0.75);
+      }
+      75% {
+        opacity: 1;
+        transform: translateY(-10px) translateX(0) rotate(4deg) scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+      }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1.5deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(1.5deg);
+      }
+    }
+
+    .hero-actions {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4d9d, #ff8c42);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(255, 77, 157, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Основной контейнер */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 14px 64px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px 16px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 24px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .compliments-box {
+      font-size: 15px;
+      line-height: 1.75;
+      text-align: center;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    /* Карточка пары фото с ползунком */
+    .pair-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 14px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .pair-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pair-num {
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .compare-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      background: #1d0d2e;
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .compare-layer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Правый слой — котик, открывается при перетягивании ползунка влево */
+    .cat-layer {
+      clip-path: inset(0 0 0 var(--pos, 50%));
+    }
+
+    .divider-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos, 50%);
+      transform: translateX(-50%);
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .divider-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--pos, 50%);
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #240c3b;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .tag-pill {
+      position: absolute;
+      bottom: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 7, 26, 0.72);
+      color: #fff;
+      backdrop-filter: blur(6px);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tag-real {
+      left: 12px;
+    }
+
+    .tag-cat {
+      right: 12px;
+    }
+
+    .range-input {
+      width: 100%;
+      margin-top: 12px;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: ew-resize;
+    }
+
+    .file-caption {
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255, 249, 255, 0.65);
+      line-height: 1.4;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <section class="hero" id="top">
+    <div class="hero-top">
+      <div class="badge">Открытка для телефона</div>
+      <p class="hero-subtitle">Шарики поднимаются снизу вверх — листай ниже к комплиментам и фото</p>
+    </div>
+
+    <div class="balloons-stage" id="balloonsStage"></div>
+
+    <div class="hero-actions">
+      <button class="btn btn-secondary" type="button" id="replayBalloonsBtn">🎈 Запустить шарики снова</button>
+      <a class="btn btn-primary" href="#compliments">👇 К комплиментам и фото</a>
+    </div>
+  </section>
+
+  <main class="container" id="compliments">
+    <section class="section-card">
+      <h2 class="section-title">✨ Для самого особенного Пепсика ✨</h2>
+      <div class="compliments-box" id="complimentsText"></div>
+    </section>
+
+    <section id="gallery"></section>
+  </main>
+
+  <script>
+    const LINES = [
+      "ПЕПСИК,",
+      "С ДНЁМ РОЖДЕНИЯ!"
+    ];
+
+    const HUES = [338, 18, 42, 155, 195, 268, 312, 8, 35, 175, 225, 290];
+
+    function renderBalloons() {
+      const stage = document.getElementById("balloonsStage");
+      stage.innerHTML = "";
+      let idx = 0;
+
+      LINES.forEach((line) => {
+        const row = document.createElement("div");
+        row.className = "balloon-row";
+
+        [...line].forEach((ch) => {
+          if (ch === " ") {
+            const sp = document.createElement("span");
+            sp.className = "balloon space";
+            row.appendChild(sp);
+            return;
+          }
+
+          const b = document.createElement("div");
+          b.className = "balloon";
+          b.textContent = ch;
+          const delaySec = (idx * 0.055).toFixed(2);
+          const driftPx = ((idx % 2 === 0 ? 1 : -1) * (14 + (idx % 4) * 6)) + "px";
+          b.style.setProperty("--hue", HUES[idx % HUES.length]);
+          b.style.setProperty("--delay", delaySec + "s");
+          b.style.setProperty("--drift", driftPx);
+
+          b.addEventListener("animationend", () => {
+            b.classList.add("settled");
+          }, { once: true });
+
+          row.appendChild(b);
+          idx++;
+        });
+
+        stage.appendChild(row);
+      });
+    }
+
+    document.getElementById("replayBalloonsBtn").addEventListener("click", renderBalloons);
+    renderBalloons();
+
+    // Текст комплиментов со смайликами
+    const COMPLIMENTS_RAW = [
+      ["ПОТРЯСАЮЩАЯ", "🤩"], ["НЕПОВТОРИМАЯ", "✨"], ["ЖИЗНЕЛЮБИВАЯ", "🌞"], ["МАГИЧЕСКАЯ", "🔮"],
+      ["ЦЕЛЕУСТРЕМЛЁННАЯ", "🎯"], ["ЭМОЦИОНАЛЬНАЯ", "💫"], ["ФАНТАСТИЧЕСКАЯ", "🦄"], ["ЭФФЕКТНАЯ", "💥"],
+      ["ВОСХИТИТЕЛЬНАЯ", "😍"], ["ПРЕВОСХОДНАЯ", "👑"], ["СЕКСУАЛЬНАЯ", "🔥"], ["ЗАГАДОЧНАЯ", "🌙"],
+      ["БЛАГОРОДНАЯ", "💎"], ["НЕОРДИНАРНАЯ", "🎨"], ["ИСКРЕННЯЯ", "🤍"], ["ОБАЯТЕЛЬНАЯ", "😊"],
+      ["ДЕРЗКАЯ", "😏"], ["НЕПРИСТУПНАЯ", "❄️"], ["ЛУЧЕЗАРНАЯ", "☀️"], ["СМЕЛАЯ", "🦁"],
+      ["НЕЗАВИСИМАЯ", "🦋"], ["ИСКЛЮЧИТЕЛЬНАЯ", "🌟"], ["СОКРУШИТЕЛЬНАЯ", "⚡"], ["УМНАЯ", "🧠"],
+      ["ПЫЛКАЯ", "❤️‍🔥"], ["ОЧАРОВЫВАЮЩАЯ", "🌸"], ["ВЕЛИКОЛЕПНАЯ", "🎆"], ["УМОПОМРАЧИТЕЛЬНАЯ", "🤯"],
+      ["НЕЗАБЫВАЕМАЯ", "🥂"], ["ПОКОРЯЮЩАЯ", "💘"], ["ЗАЖИГАТЕЛЬНАЯ", "🪩"], ["СЛАДОСТРАСТНАЯ", "🍓"],
+      ["КИПУЧАЯ", "🌋"], ["ПЛЕНИТЕЛЬНАЯ", "🕊️"], ["НАСТОЯЩАЯ", "🌿"], ["НЕРЕАЛЬНАЯ", "🌌"],
+      ["ЖИЗНЕРАДОСТНАЯ", "😄"], ["НЕУЛОВИМАЯ", "🍃"], ["ИДЕАЛЬНАЯ", "💯"], ["ПРИТЯГАТЕЛЬНАЯ", "🧲"],
+      ["СОБЛАЗНИТЕЛЬНАЯ", "🍒"], ["ОКРЫЛЯЮЩАЯ", "🪽"], ["УНИКАЛЬНАЯ", "🧩"], ["ОТВАЖНАЯ", "🛡️"],
+      ["ЖЕНСТВЕННАЯ", "🌷"], ["ОСТРОУМНАЯ", "🎭"], ["ЛЮБОЗНАТЕЛЬНАЯ", "🔎"], ["УТОНЧЁННАЯ", "🥂"],
+      ["ГАРМОНИЧНАЯ", "☯️"], ["НЕУТОМИМАЯ", "🔋"], ["СМЕШЛИВАЯ", "😂"], ["ЧУВСТВЕННАЯ", "🌹"],
+      ["ИГРИВАЯ", "🐾"], ["АРТИСТИЧНАЯ", "🎬"], ["ТАКТИЧНАЯ", "♟️"], ["АВАНГАРДНАЯ", "🖼️"],
+      ["НАПОРИСТАЯ", "🚀"], ["ДРУЖЕЛЮБНАЯ", "🤝"], ["АМБИЦИОЗНАЯ", "🏆"], ["БЛИСТАТЕЛЬНАЯ", "💎"],
+      ["ГЛАМУРНАЯ", "💅"], ["ЭРУДИРОВАННАЯ", "📚"], ["ГЕНИАЛЬНАЯ", "💡"], ["РЕШИТЕЛЬНАЯ", "⚡"],
+      ["НЕЗЕМНАЯ", "🛸"], ["ТВОРЧЕСКАЯ", "🖌️"], ["ДИПЛОМАТИЧНАЯ", "🕊️"], ["ГИПНОТИЧЕСКАЯ", "🌀"],
+      ["ИСКРОМЁТНАЯ", "✨"], ["БУДОРАЖАЩАЯ", "☕️"], ["ВПЕЧАТЛЯЮЩАЯ", "🤩"], ["ОБВОРОЖИТЕЛЬНАЯ", "🎀"],
+      ["ТЕМПЕРАМЕНТНАЯ", "🌶️"], ["НЕПОДРАЖАЕМАЯ", "💃"], ["ВДОХНОВЛЯЮЩАЯ", "🌈"], ["РОСКОШНАЯ", "👑"],
+      ["ЭКСТРАВАГАНТНАЯ", "🦚"], ["ВОЛШЕБНАЯ", "🪄"], ["РОМАНТИЧНАЯ", "💌"], ["ГОРДАЯ", "🦅"],
+      ["НЕПРЕВЗОЙДЁННАЯ", "🥇"], ["ГРАЦИОЗНАЯ", "🦢"], ["СВЕРКАЮЩАЯ", "🎇"], ["НЕОТРАЗИМАЯ", "💖"],
+      ["КРЕАТИВНАЯ", "🎈"], ["ФАТАЛЬНАЯ", "🖤"], ["МАГНЕТИЧЕСКАЯ", "🌌"], ["ЕДИНСТВЕННАЯ", "💞"],
+      ["ОСЛЕПИТЕЛЬНАЯ", "🔆"], ["НЕСРАВНЕННАЯ", "🌺"], ["ИНТРИГУЮЩАЯ", "🕵️‍♀️"], ["ПОРАЗИТЕЛЬНАЯ", "😮"],
+      ["ГРАНДИОЗНАЯ", "🏟️"], ["ЛУЧИСТАЯ", "🌻"], ["МУДРАЯ", "🦉"], ["АРИСТОКРАТИЧНАЯ", "🏛️"],
+      ["ИЗЯЩНАЯ", "🩰"], ["СТРАСТНАЯ", "💋"], ["РОКОВАЯ", "🥀"], ["ХАРИЗМАТИЧНАЯ", "🎤"]
+    ];
+
+    document.getElementById("complimentsText").innerHTML = COMPLIMENTS_RAW
+      .map(([word, emoji]) => `<strong>${word}</strong> ${emoji}`)
+      .join(" • ");
+
+    // 12 пар фотографий (настоящее фото слева -> котик справа)
+    const PAIRS = [
+      {
+        realName: "photo_2026-12-12 19.25.29.jpeg",
+        catName: "Gemini_Generated_Image_qwf2x1qwf2x1qwf2-4.jpeg",
+        caption: "Очки и хвостики"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.30.jpeg",
+        catName: "Gemini_Generated_Image_qwf2x1qwf2x1qwf2-2.jpeg",
+        caption: "Уютно под пледом"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.38.jpeg",
+        catName: "Gemini_Generated_Image_v97ttlv97ttlv97t-3.jpeg",
+        caption: "В белом халате и очках"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.39.jpeg",
+        catName: "Gemini_Generated_Image_v97ttlv97ttlv97t-4.jpeg",
+        caption: "Два банана"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.40.jpeg",
+        catName: "Gemini_Generated_Image_v97ttlv97ttlv97t-2.jpeg",
+        caption: "В шапке и пуховике у витрины"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.31.jpeg",
+        catName: "Gemini_Generated_Image_qwf2x1qwf2x1qwf2-3.jpeg",
+        caption: "Мыльные пузыри вечером"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.32.jpeg",
+        catName: "Gemini_Generated_Image_qwf2x1qwf2x1qwf2.jpeg",
+        caption: "Селфи в кепке и тренче"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.34.jpeg",
+        catName: "Gemini_Generated_Image_62ey2b62ey2b62ey.jpeg",
+        caption: "В оранжевых очках на улице"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.35.jpeg",
+        catName: "Gemini_Generated_Image_3srwmk3srwmk3srw.jpeg",
+        caption: "На фоне неба и облаков"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.41.jpeg",
+        catName: "Gemini_Generated_Image_62ey2b62ey2b62ey-2.jpeg",
+        caption: "Широкий объектив"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.43.jpeg",
+        catName: "Gemini_Generated_Image_62ey2b62ey2b62ey-4.jpeg",
+        caption: "Белая рубашка и чёрные брюки"
+      },
+      {
+        realName: "photo_2026-12-12 19.25.44.jpeg",
+        catName: "Gemini_Generated_Image_62ey2b62ey2b62ey-3.jpeg",
+        caption: "Видеозвонок с большой кружкой"
+      }
+    ];
+
+    function makePlaceholderSvg(type, index) {
+      if (type === "real") {
+        return `
+          <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gR${index}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff7eb3"/>
+                <stop offset="100%" stop-color="#ff758c"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="800" fill="url(#gR${index})"/>
+            <circle cx="300" cy="340" r="130" fill="rgba(255,255,255,0.25)"/>
+            <text x="300" y="350" text-anchor="middle" fill="#fff" font-size="38" font-weight="800">ФОТО #${index + 1}</text>
+            <text x="300" y="400" text-anchor="middle" fill="#fff" font-size="22">Настоящее фото</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gC${index}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffd166"/>
+              <stop offset="100%" stop-color="#f77f00"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="800" fill="url(#gC${index})"/>
+          <polygon points="195,280 235,175 275,260" fill="#2b1700"/>
+          <polygon points="405,280 365,175 325,260" fill="#2b1700"/>
+          <circle cx="300" cy="355" r="135" fill="#2b1700"/>
+          <circle cx="255" cy="345" r="18" fill="#ffe66d"/>
+          <circle cx="345" cy="345" r="18" fill="#ffe66d"/>
+          <circle cx="255" cy="345" r="8" fill="#111"/>
+          <circle cx="345" cy="345" r="8" fill="#111"/>
+          <polygon points="300,372 287,390 313,390" fill="#ff9ebb"/>
+          <text x="300" y="555" text-anchor="middle" fill="#fff" font-size="36" font-weight="800">КОТИК #${index + 1}</text>
+        </svg>
+      `;
+    }
+
+    const gallery = document.getElementById("gallery");
+
+    PAIRS.forEach((pair, idx) => {
+      const card = document.createElement("article");
+      card.className = "pair-card";
+      card.style.setProperty("--pos", "50%");
+
+      card.innerHTML = `
+        <div class="pair-header">
+          <span class="pair-num">Пара #${idx + 1} из ${PAIRS.length}</span>
+          <span>${pair.caption}</span>
+        </div>
+        <div class="compare-box">
+          <div class="compare-layer real-layer">${makePlaceholderSvg("real", idx)}</div>
+          <div class="compare-layer cat-layer">${makePlaceholderSvg("cat", idx)}</div>
+          <span class="tag-pill tag-real">Оригинал</span>
+          <span class="tag-pill tag-cat">Котик</span>
+          <div class="divider-line"></div>
+          <div class="divider-handle">↔</div>
+        </div>
+        <input class="range-input" type="range" min="0" max="100" value="50" aria-label="Ползунок перехода к котику" />
+        <div class="file-caption">
+          Слева: <code>${pair.realName}</code> · Справа: <code>${pair.catName}</code>
+        </div>
+      `;
+
+      const compareBox = card.querySelector(".compare-box");
+      const rangeInput = card.querySelector(".range-input");
+
+      const setPos = (percent) => {
+        const clamped = Math.max(0, Math.min(100, percent));
+        card.style.setProperty("--pos", clamped + "%");
+        rangeInput.value = clamped;
+      };
+
+      rangeInput.addEventListener("input", (e) => {
+        setPos(Number(e.target.value));
+      });
+
+      const updateFromPointer = (clientX) => {
+        const rect = compareBox.getBoundingClientRect();
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        setPos(pct);
+      };
+
+      let dragging = false;
+      compareBox.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        compareBox.setPointerCapture(e.pointerId);
+        updateFromPointer(e.clientX);
+      });
+
+      compareBox.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        updateFromPointer(e.clientX);
+      });
+
+      compareBox.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+
+      compareBox.addEventListener("pointercancel", () => {
+        dragging = false;
+      });
+
+      gallery.appendChild(card);
+    });
+  </script>
+</body>
+</html>
